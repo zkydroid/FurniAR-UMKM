@@ -217,5 +217,14 @@ class ProductSeeder extends Seeder
         foreach ($products as $product) {
             Product::updateOrCreate(['name' => $product['name']], $product);
         }
+
+        // Attach the matching .usdz (iOS Quick Look) next to each .glb
+        // whenever the converted file exists in storage.
+        foreach (Product::all() as $product) {
+            $usdzPath = 'models/'.pathinfo($product->model_glb_path, PATHINFO_FILENAME).'.usdz';
+            if (file_exists(storage_path('app/public/'.$usdzPath))) {
+                $product->update(['model_usdz_path' => $usdzPath]);
+            }
+        }
     }
 }

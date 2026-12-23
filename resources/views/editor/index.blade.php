@@ -2,7 +2,7 @@
 
 @section('content')
     <header class="mx-auto max-w-3xl text-center">
-        <p class="eyebrow">Penyusun Ruangan · Denah 3 × 3 m</p>
+        <p class="eyebrow">Penyusun Ruangan · Denah Fleksibel</p>
         <h1 class="mt-2 font-display text-3xl font-semibold tracking-tight text-walnut-950 sm:text-4xl">Susun furnitur Anda sendiri</h1>
         <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-stone-600">
             Pilih furnitur dari katalog, seret posisinya di denah, putar atau ganti modelnya sampai cocok —
@@ -20,11 +20,34 @@
             <span class="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm">
                 Seret furnitur = geser · Seret latar = putar kamera · Cubit/scroll = zoom
             </span>
-            <span class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-walnut-800 backdrop-blur-sm">3 × 3 m</span>
+            <span id="room-size-label" class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold text-walnut-800 backdrop-blur-sm">3 × 3 m</span>
         </section>
 
         {{-- Side panels --}}
         <div class="space-y-4">
+            <section class="card p-4" aria-labelledby="room-title">
+                <h2 id="room-title" class="font-display text-lg font-semibold text-walnut-950">Ukuran Ruangan</h2>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <label class="block text-sm">
+                        <span class="font-semibold text-walnut-900">Lebar (m)</span>
+                        <select id="room-width" class="input-field">
+                            @foreach ([2, 2.5, 3, 3.5, 4, 4.5, 5, 6] as $v)
+                                <option value="{{ $v }}" @selected($v == 3)>{{ str_replace('.', ',', (string) $v) }} m</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="block text-sm">
+                        <span class="font-semibold text-walnut-900">Panjang (m)</span>
+                        <select id="room-length" class="input-field">
+                            @foreach ([2, 2.5, 3, 3.5, 4, 4.5, 5, 6] as $v)
+                                <option value="{{ $v }}" @selected($v == 3)>{{ str_replace('.', ',', (string) $v) }} m</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+                <p class="mt-2 text-xs text-stone-500">Furnitur otomatis dibatasi tetap berada di dalam denah saat ukurannya diperkecil.</p>
+            </section>
+
             <section class="card p-4" aria-labelledby="picker-title">
                 <h2 id="picker-title" class="font-display text-lg font-semibold text-walnut-950">Pilih Furnitur</h2>
                 <p class="mt-0.5 text-xs text-stone-500">Ketuk untuk menambahkan ke denah.</p>
@@ -56,6 +79,22 @@
                     <button type="button" id="btn-scale-down" class="btn-outline !px-2 !py-2 !text-xs">Perkecil</button>
                     <button type="button" id="btn-scale-up" class="btn-outline !px-2 !py-2 !text-xs">Perbesar</button>
                 </div>
+                <div class="mt-3">
+                    <p class="text-xs font-semibold text-walnut-900">Geser posisi</p>
+                    <div class="mx-auto mt-1.5 grid max-w-[190px] grid-cols-3 gap-1.5">
+                        <span></span>
+                        <button type="button" id="btn-move-back" aria-label="Geser ke dinding belakang" class="btn-outline !px-2 !py-2 !text-base leading-none">&uarr;</button>
+                        <span></span>
+                        <button type="button" id="btn-move-left" aria-label="Geser ke kiri" class="btn-outline !px-2 !py-2 !text-base leading-none">&larr;</button>
+                        <button type="button" id="btn-move-front" aria-label="Geser ke depan" class="btn-outline !px-2 !py-2 !text-base leading-none">&darr;</button>
+                        <button type="button" id="btn-move-right" aria-label="Geser ke kanan" class="btn-outline !px-2 !py-2 !text-base leading-none">&rarr;</button>
+                    </div>
+                    <label class="mt-2 flex cursor-pointer items-center justify-center gap-2 text-xs text-stone-600">
+                        <input type="checkbox" id="snap-toggle" checked class="h-4 w-4 rounded accent-walnut-800">
+                        Snap ke grid 0,25 m saat menggeser
+                    </label>
+                </div>
+
                 <div class="mt-1.5 flex gap-1.5">
                     <button type="button" id="btn-duplicate" class="btn-outline flex-1 !py-2 !text-xs">Duplikat</button>
                     <button type="button" id="btn-delete" class="inline-flex flex-1 items-center justify-center rounded-full border border-red-600/40 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white">Hapus</button>
@@ -111,7 +150,8 @@ const INITIAL_PRODUCT_ID = @json($initialProductId);
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;
 const container = document.getElementById('editor-container');
 const statusEl = document.getElementById('editor-status');
-const ROOM = 3; // metres, square
+let roomW = 3; // metres (width, x axis)
+let roomD = 3; // metres (depth, z axis)
 
 const byId = (id) => CATALOG.find((p) => p.id === Number(id));
 const formatRp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -147,29 +187,50 @@ dirLight.shadow.camera.top = 2.4; dirLight.shadow.camera.bottom = -2.4;
 dirLight.shadow.bias = -0.0002;
 scene.add(dirLight);
 
-const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(ROOM, ROOM),
-    new THREE.MeshStandardMaterial({ color: 0xefe4d0, roughness: 1 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
+// Room floor + 0.5 m grid + low translucent walls (back + left); not exported.
+const roomGroup = new THREE.Group();
+scene.add(roomGroup);
 
-const grid = new THREE.GridHelper(ROOM, 6, 0x8a6a54, 0xc9b294);
-grid.position.y = 0.005;
-grid.material.transparent = true;
-grid.material.opacity = 0.55;
-scene.add(grid);
+function buildRoom(w, d) {
+    while (roomGroup.children.length) {
+        const c = roomGroup.children[0];
+        roomGroup.remove(c);
+        c.traverse((o) => {
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
+        });
+    }
 
-// Low translucent walls (back + left) for spatial reference; not exported.
-const wallMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 1, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
-const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM, 1.4), wallMat);
-backWall.position.set(0, 0.7, -ROOM / 2);
-scene.add(backWall);
-const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM, 1.4), wallMat);
-leftWall.rotation.y = Math.PI / 2;
-leftWall.position.set(-ROOM / 2, 0.7, 0);
-scene.add(leftWall);
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, d),
+        new THREE.MeshStandardMaterial({ color: 0xefe4d0, roughness: 1 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    roomGroup.add(floor);
+
+    const pts = [];
+    for (let x = -w / 2; x <= w / 2 + 0.001; x += 0.5) pts.push(x, 0, -d / 2, x, 0, d / 2);
+    for (let z = -d / 2; z <= d / 2 + 0.001; z += 0.5) pts.push(-w / 2, 0, z, w / 2, 0, z);
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const gridLines = new THREE.LineSegments(
+        gridGeo,
+        new THREE.LineBasicMaterial({ color: 0xb79a7d, transparent: true, opacity: 0.55 })
+    );
+    gridLines.position.y = 0.005;
+    roomGroup.add(gridLines);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 1, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.4), wallMat);
+    backWall.position.set(0, 0.7, -d / 2);
+    roomGroup.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(d, 1.4), wallMat);
+    leftWall.rotation.y = Math.PI / 2;
+    leftWall.position.set(-w / 2, 0.7, 0);
+    roomGroup.add(leftWall);
+}
+buildRoom(roomW, roomD);
 
 // Selection ring on the floor.
 const ring = new THREE.Mesh(
@@ -216,12 +277,38 @@ function itemRadius(item) {
 }
 
 function clampToRoom(item, pos) {
-    const r = Math.min(itemRadius(item) * 0.75, 1.2);
-    const lim = ROOM / 2 - r;
-    pos.x = THREE.MathUtils.clamp(pos.x, -Math.max(lim, 0), Math.max(lim, 0));
-    pos.z = THREE.MathUtils.clamp(pos.z, -Math.max(lim, 0), Math.max(lim, 0));
+    const r = Math.min(itemRadius(item) * 0.75, Math.min(roomW, roomD) / 2);
+    const limX = Math.max(roomW / 2 - r, 0);
+    const limZ = Math.max(roomD / 2 - r, 0);
+    pos.x = THREE.MathUtils.clamp(pos.x, -limX, limX);
+    pos.z = THREE.MathUtils.clamp(pos.z, -limZ, limZ);
     return pos;
 }
+
+function maybeSnap(pos) {
+    const t = document.getElementById('snap-toggle');
+    if (t && t.checked) {
+        pos.x = Math.round(pos.x / 0.25) * 0.25;
+        pos.z = Math.round(pos.z / 0.25) * 0.25;
+    }
+    return pos;
+}
+
+function fmtDim(v) {
+    return (Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('.', ',');
+}
+
+function applyRoomSize() {
+    roomW = parseFloat(document.getElementById('room-width').value);
+    roomD = parseFloat(document.getElementById('room-length').value);
+    buildRoom(roomW, roomD);
+    items.forEach((it) => clampToRoom(it, it.outer.position));
+    const label = document.getElementById('room-size-label');
+    if (label) label.textContent = fmtDim(roomW) + ' × ' + fmtDim(roomD) + ' m';
+    statusEl.textContent = 'Ukuran denah: ' + fmtDim(roomW) + ' × ' + fmtDim(roomD) + ' m';
+}
+document.getElementById('room-width').addEventListener('change', applyRoomSize);
+document.getElementById('room-length').addEventListener('change', applyRoomSize);
 
 function freeSpot() {
     const candidates = [
@@ -326,10 +413,37 @@ const scaleBy = (factor) => {
     selected.outer.scale.setScalar(selected.userScale);
     clampToRoom(selected, selected.outer.position);
 };
-document.getElementById('btn-rot-l').addEventListener('click', () => rotateBy(-15));
-document.getElementById('btn-rot-r').addEventListener('click', () => rotateBy(15));
-document.getElementById('btn-scale-down').addEventListener('click', () => scaleBy(1 / 1.1));
-document.getElementById('btn-scale-up').addEventListener('click', () => scaleBy(1.1));
+function nudge(dx, dz) {
+    if (!selected) return;
+    const pos = selected.outer.position.clone();
+    pos.x += dx;
+    pos.z += dz;
+    maybeSnap(pos);
+    clampToRoom(selected, pos);
+    selected.outer.position.copy(pos);
+}
+
+// Press-and-hold repeating controls (rotate / scale / move pad).
+function bindHold(el, fn) {
+    if (!el) return;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        fn();
+        stop();
+        timer = setInterval(fn, 120);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, stop));
+}
+bindHold(document.getElementById('btn-rot-l'), () => rotateBy(-15));
+bindHold(document.getElementById('btn-rot-r'), () => rotateBy(15));
+bindHold(document.getElementById('btn-scale-down'), () => scaleBy(1 / 1.1));
+bindHold(document.getElementById('btn-scale-up'), () => scaleBy(1.1));
+bindHold(document.getElementById('btn-move-left'), () => nudge(-0.1, 0));
+bindHold(document.getElementById('btn-move-right'), () => nudge(0.1, 0));
+bindHold(document.getElementById('btn-move-back'), () => nudge(0, -0.1));
+bindHold(document.getElementById('btn-move-front'), () => nudge(0, 0.1));
 
 document.getElementById('btn-delete').addEventListener('click', () => {
     if (!selected) return;
@@ -438,6 +552,7 @@ window.addEventListener('pointermove', (e) => {
     if (!point) return;
     const pos = point.add(dragOffset);
     pos.y = 0;
+    maybeSnap(pos);
     clampToRoom(dragging, pos);
     dragging.outer.position.copy(pos);
 });

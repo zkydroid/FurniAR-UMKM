@@ -212,6 +212,37 @@ class ProductSeeder extends Seeder
                 'thumbnail_path' => 'thumbnails/meja-samping-mungil.jpg',
                 'model_glb_path' => 'models/meja-samping-mungil.glb',
             ],
+            // --- Paket ruangan (beberapa furniture dalam satu model) ---
+            [
+                'name' => "Paket Kamar 3x3 'Tenang'",
+                'umkm_name' => 'Griya Mebel Jepara',
+                'whatsapp_number' => '6281234567890',
+                'price' => 10410000,
+                'dimensions' => '300 x 300 cm (area ruangan)',
+                'description' => 'Paket kamar 3x3 meter: Tempat Tidur Double Teratai, Lemari 2 Pintu Jati Muda, Meja Samping Mungil, dan Lampu Lantai Cahaya dalam satu model. Tampilkan sekaligus di kamar Anda lewat AR.',
+                'thumbnail_path' => 'thumbnails/paket-kamar-tenang.png',
+                'model_glb_path' => 'models/paket-kamar-tenang.glb',
+            ],
+            [
+                'name' => "Paket Ruang Tamu 'Hangat'",
+                'umkm_name' => 'Griya Mebel Jepara',
+                'whatsapp_number' => '6281234567890',
+                'price' => 8900000,
+                'dimensions' => '300 x 300 cm (area ruangan)',
+                'description' => 'Paket ruang tamu: Sofa Tamu 3 Dudukan Kirana, Meja Kopi Senja, Armchair Damai, dan Kursi Tub Lengkung dalam satu model. Tampilkan sekaligus di ruang tamu Anda lewat AR.',
+                'thumbnail_path' => 'thumbnails/paket-ruang-tamu-hangat.png',
+                'model_glb_path' => 'models/paket-ruang-tamu-hangat.glb',
+            ],
+            [
+                'name' => "Paket Kerja 'Fokus'",
+                'umkm_name' => 'Fokus Workspace Surabaya',
+                'whatsapp_number' => '628121000010',
+                'price' => 5575000,
+                'dimensions' => '300 x 300 cm (area ruangan)',
+                'description' => 'Paket kerja: Meja Kerja Fokus, Kursi Kantor Putar Kerja, Rak Buku Pustaka, dan Meja Samping Mungil dalam satu model. Tampilkan sekaligus di sudut kerja Anda lewat AR.',
+                'thumbnail_path' => 'thumbnails/paket-kerja-fokus.png',
+                'model_glb_path' => 'models/paket-kerja-fokus.glb',
+            ],
         ];
 
         foreach ($products as $product) {

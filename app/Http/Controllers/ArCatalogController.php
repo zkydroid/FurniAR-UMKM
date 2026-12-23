@@ -16,8 +16,8 @@ class ArCatalogController extends Controller
      */
     public function index(): View
     {
-        // The compiled targets cover the first 20 products by id (see above).
-        $products = Product::query()->orderBy('id')->take(20)->get();
+        // The compiled targets cover the first 23 products by id (see above).
+        $products = Product::query()->orderBy('id')->take(23)->get();
 
         $productsData = $products->values()->map(function (Product $product) {
             // Printed-photo aspect (height/width) from the local thumbnail,

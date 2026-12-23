@@ -139,10 +139,16 @@
                 </a>
             </div>
 
-            <a href="{{ route('ar.catalog') }}" class="btn-outline mt-3 w-full !py-3">
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <a href="{{ route('ar.catalog') }}" class="btn-outline w-full !py-3">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5zM13.5 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z"/></svg>
-                Mode Katalog: Pindai Foto Produk di Kertas
-            </a>
+                Mode Katalog: Pindai Foto di Kertas
+                </a>
+                <a href="{{ route('editor.index', ['product' => $product->id]) }}" class="btn-outline w-full !py-3">
+                    <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7l8-4.5zM4 7l8 4.5L20 7m-8 4.5v10"/></svg>
+                    Susun di Denah Ruangan
+                </a>
+            </div>
 
             <ol class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-clay-50 px-4 py-3.5 text-sm text-clay-900 ring-1 ring-clay-600/15">
                 <li class="flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-clay-600 text-xs font-bold text-white">1</span> Coba mode AR di atas</li>

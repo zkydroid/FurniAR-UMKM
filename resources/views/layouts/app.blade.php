@@ -27,6 +27,7 @@
                 @php
                     $nav = [
                         ['label' => 'Katalog', 'url' => route('home'), 'active' => request()->routeIs('home') || request()->routeIs('products.show')],
+                        ['label' => 'Denah AR', 'url' => route('editor.index'), 'active' => request()->routeIs('editor.*')],
                         ['label' => 'Kuesioner', 'url' => route('survey.create'), 'active' => request()->routeIs('survey.*')],
                         ['label' => auth()->check() ? 'Dashboard' : 'Admin', 'url' => auth()->check() ? route('admin.products.index') : route('login'), 'active' => request()->routeIs('admin.*')],
                     ];
